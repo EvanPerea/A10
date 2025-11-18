@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A10 - Cookie Demo</title>
+</head>
+<body>
+
+    <div>
+        <h1>Demo</h1>
+        <p>
+            <strong>Status:</strong> <span id="status-message">Initializing</span>
+        </p>
+        <p><strong>Cookie Value:</strong></p>
+        <textarea id="cookie-display" rows="5" cols="50" readonly style="width: 80%;"></textarea>
+        
+        <button id="reload-button">
+            Reload Page to Test Cookie
+        </button>
+    </div>
+
+    <script>
+        window.onload = function() {
+            const cookieName = "userVisitTimestamp";
+            const statusMessage = document.getElementById('status-message');
+            const cookieDisplay = document.getElementById('cookie-display');
+            
+            let user = "";
+            try {
+                const searchName = cookieName + "=";
+                const decodedCookie = decodeURIComponent(document.cookie);
+                const cookieArray = decodedCookie.split(';');
+
+                for(let i = 0; i < cookieArray.length; i++) {
+                    let c = cookieArray[i].trim();
+                    if (c.indexOf(searchName) === 0) {
+                        user = c.substring(searchName.length, c.length);
+                        break;
+                    }
+                }
+            } catch(e) {
+                console.error("Failed to read cookie:", e);
+                statusMessage.textContent = "Error reading cookie!";
+                statusMessage.style.color = "red";
+                cookieDisplay.value = "Error: Could not read document.cookie.";
+            }
+            
+            if (user !== "") {
+                statusMessage.textContent = "Cookie Found! (Success on Reload)";
+                statusMessage.style.color = "green";
+                cookieDisplay.value = user;
+                
+            } else {
+                const timestamp = new Date().toISOString();
+                const expiryDate = new Date();
+                expiryDate.setTime(expiryDate.getTime() + (30 * 24 * 60 * 60 * 1000));
+                
+                document.cookie = 
+                    `${cookieName}=${timestamp}; expires=${expiryDate.toUTCString()}; path=/; SameSite=Lax`;
+
+                statusMessage.textContent = "Cookie Set";
+                cookieDisplay.value = 
+                    `A new cookie has been set: ${timestamp}\n\nReload the page to read this value.`;
+            }
+
+            document.getElementById('reload-button').addEventListener('click', () => {
+                window.location.reload();
+            });
+        };
+    </script>
+     &copy; Nov 18, 2025 Evan Perea UCID:ep299
+
+</body>
+</html>
